@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.random.Random
+import android.media.MediaPlayer
+import androidx.compose.ui.platform.LocalContext
+import com.example.mathsquiz.R
 
 // A question and its correct answer
 data class Question(val text: String, val answer: Int)
@@ -140,6 +143,14 @@ fun LevelScreen(onPick: (Int) -> Unit) {
 @Composable
 fun QuizScreen(level: Int, onFinished: (Int) -> Unit) {
     val timeLimit = when (level) { 1 -> 20; 2 -> 10; else -> 0 }
+    val context = LocalContext.current
+
+    fun playSound(resId: Int) {
+        val player = MediaPlayer.create(context, resId)
+        player.setOnCompletionListener { it.release() }
+        player.start()
+    }
+
 
     var questionNumber by remember { mutableIntStateOf(1) }
     var score by remember { mutableIntStateOf(0) }
@@ -158,7 +169,8 @@ fun QuizScreen(level: Int, onFinished: (Int) -> Unit) {
                 if (feedback == "") timeLeft--
             }
             if (timeLeft == 0 && feedback == "") {
-                message = "Time's up! The answer was ${question.answer}"
+                message = "✗ Time's up! The answer was ${question.answer}"
+                playSound(R.raw.wrong)
                 feedback = "wrong"
             }
         }
@@ -215,10 +227,12 @@ fun QuizScreen(level: Int, onFinished: (Int) -> Unit) {
                     message = "Please type an answer"   // validation: empty box
                 } else if (typed == question.answer) {
                     score++
-                    message = "Correct!"
+                    message = "✓ Correct!"
+                    playSound(R.raw.correct)
                     feedback = "correct"
                 } else {
-                    message = "Wrong! The answer was ${question.answer}"
+                    message = "✗ Wrong! The answer was ${question.answer}"
+                    playSound(R.raw.wrong)
                     feedback = "wrong"
                 }
             }
